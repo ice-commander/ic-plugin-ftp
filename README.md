@@ -28,36 +28,33 @@ English fallbacks in the description; the plugin ships no translations.
 
 ## Behaviour
 
-- Paths are taken as absolute on the server: slashes and backslashes at either
-  end are trimmed, backslashes become `/`, and the result is prefixed with `/`.
-- One control connection per mount, opened on the first call and kept. Before
-  each call it is checked with `PWD`; a call that fails is retried once on a new
-  connection, and the second failure is reported. A failed connect or login is
-  not retried.
+- Paths are taken as absolute on the server: slashes at either end are trimmed
+  and the result is prefixed with `/`. On Windows backslashes become `/` first.
+  A name with a line break in it is refused.
+- The control connection is opened on the first call and kept. A file on its way
+  has a connection to itself, so the panel can list while it is copied; the
+  connection is kept for later when the file is done.
+- Before each call the connection is checked with `PWD`. A call that breaks off
+  is retried once on a new connection; a refusal is reported as it came. A
+  failed connect or login is not retried.
+- The connect and response limits come from the application: 20 seconds unless
+  it says otherwise, and 0 is no limit.
 - Settings without a user log in as `anonymous`; without a password, an empty
   one is sent. Settings without a host are refused.
-- Listings come from `LIST`. Unix `ls -l` lines of nine or more fields starting
-  with `d` or `-` and DOS `<DIR>` lines are read as such; any other line of four
-  or more fields is read as a DOS file line; shorter lines are skipped. `.` and
-  `..` are dropped.
-- Delete sends `DELE`, then `RMD` if that fails.
+- A folder is listed by `CWD` into it and a bare `LIST`. Unix `ls -l` lines and
+  DOS lines are told apart by their first character, and any other line is
+  skipped. A name is everything after the date, spaces included; a link goes by
+  its own name, without what it points at. `.` and `..` are dropped.
+- Files travel in binary (`TYPE I`), piece by piece.
+- Delete sends `DELE`, then `RMD`; a folder that is not empty is emptied first. A
+  link to a folder is never entered.
 - The reason for a failure is kept on the mount and returned by `last_error`.
 
 ## Known limitations
 
 - Plain FTP only: no FTPS, so credentials travel in clear. Passive mode only.
-- No timeout on connect or on the sockets; a server that stops answering
-  blocks the call.
-- No `TYPE` command is sent; transfers use the server's default type.
 - Listings carry no modification time and no permissions.
-- Unix symlinks and other special entries (`l`, `b`, `c`, `p`, `s`) fall into
-  the DOS branch and show up under a mangled name. Runs of spaces inside a
-  name collapse to one.
-- Delete does not recurse: a folder goes only if the server's `RMD` accepts it,
-  which on most servers means empty.
-- A file is read and written whole, in memory.
-- A failed listing shows as an empty folder; the reason is still kept in
-  `last_error`.
+- A link is shown as a file, even one that leads to a folder.
 
 ## Building
 
@@ -67,8 +64,9 @@ English fallbacks in the description; the plugin ships no translations.
 ./deploy-local.sh   # copies bin/ libraries into the plugin folder
 ```
 
-Cargo builds into `bin/target` (`.cargo/config.toml`). `ic-plugin-api` comes
-from `https://github.com/ice-commander/plugin-api.git`, branch `main`.
+Cargo builds into `bin/target` (`.cargo/config.toml`). `ic-plugin-api` and
+`ic-plugin-connection` come from
+`https://github.com/ice-commander/plugin-api.git`, branch `main`.
 
 `deploy-local.sh` installs into `~/Library/Application Support/ice-commander/plugins`
 on macOS, `%APPDATA%/ice-commander/plugins` on Windows and

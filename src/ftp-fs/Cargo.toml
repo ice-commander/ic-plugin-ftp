@@ -11,11 +11,8 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 ic-plugin-api = { workspace = true }
+ic-plugin-connection = { workspace = true }
 suppaftp = "8.0.2"
-serde_json = { workspace = true }
-
-[dev-dependencies]
-serde_json = { workspace = true }
 
 [features]
 default = ["export-abi"]

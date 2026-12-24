@@ -149,14 +149,23 @@ name = "ic-ftp-fs"
 version = "0.1.0"
 dependencies = [
  "ic-plugin-api",
- "serde_json",
+ "ic-plugin-connection",
  "suppaftp",
 ]
 
 [[package]]
 name = "ic-plugin-api"
 version = "0.1.0"
-source = "git+https://github.com/ice-commander/plugin-api.git?branch=main#a25e3a9df020ee00a1ca4776f76ad046a565e2a0"
+source = "git+https://github.com/ice-commander/plugin-api.git?branch=main#53eeb08e31810ac700eb2dbbd12ccc1d8c2091f1"
+
+[[package]]
+name = "ic-plugin-connection"
+version = "0.1.0"
+source = "git+https://github.com/ice-commander/plugin-api.git?branch=main#53eeb08e31810ac700eb2dbbd12ccc1d8c2091f1"
+dependencies = [
+ "ic-plugin-api",
+ "serde_json",
+]
 
 [[package]]
 name = "itoa"
